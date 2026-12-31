@@ -25,8 +25,11 @@ jobs:
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
       - name: Build debug APK
         run: ./gradlew assembleDebug
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk bitchat-3.0.0-unofficial-debug.apk
+      - name: Collect APKs
+        run: |
+          mkdir -p apk
+          find app/build/outputs/apk -name '*.apk' -exec cp {} apk/ \;
+          ls -la apk
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
         with:
@@ -34,4 +37,4 @@ jobs:
           name: bitchat 3.0.0 unofficial debug APK
           body: Built from the main branch at version 3.0.0 (versionCode 43), signed with the standard Android debug key. Not an official release. Uninstall the existing bitchat first; this APK cannot update over a build signed with another key.
           prerelease: true
-          files: bitchat-3.0.0-unofficial-debug.apk
+          files: apk/*.apk
