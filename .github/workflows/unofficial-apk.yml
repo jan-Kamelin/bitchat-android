@@ -1,0 +1,37 @@
+name: Unofficial APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unofficial-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build unsigned-key debug APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up JDK 21
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk bitchat-3.0.0-unofficial-debug.apk
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.0.0-unofficial-debug
+          name: bitchat 3.0.0 unofficial debug APK
+          body: Built from the main branch at version 3.0.0 (versionCode 43), signed with the standard Android debug key. Not an official release. Uninstall the existing bitchat first; this APK cannot update over a build signed with another key.
+          prerelease: true
+          files: bitchat-3.0.0-unofficial-debug.apk
